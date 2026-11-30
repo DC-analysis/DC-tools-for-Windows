@@ -8,8 +8,8 @@ my_datas = collect_data_files("skimage")
 block_cipher = None
 
 
-# chipstream
-chipstream_a = Analysis(
+# chipstream-cli
+chipstream_cli_a = Analysis(
     ['run-chipstream-cli.py'],
     pathex=[],
     binaries=[],
@@ -24,13 +24,49 @@ chipstream_a = Analysis(
     cipher=block_cipher,
     noarchive=False,
 )
-chipstream_pyz = PYZ(chipstream_a.pure, chipstream_a.zipped_data, cipher=block_cipher)
-chipstream_exe = EXE(
-    chipstream_pyz,
-    chipstream_a.scripts,
+chipstream_cli_pyz = PYZ(chipstream_cli_a.pure, chipstream_cli_a.zipped_data, cipher=block_cipher)
+chipstream_cli_exe = EXE(
+    chipstream_cli_pyz,
+    chipstream_cli_a.scripts,
     [],
     exclude_binaries=True,
     name='chipstream-cli',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    console=True,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+)
+
+
+# chipstream-compress
+chipstream_compress_a = Analysis(
+    ['run-chipstream-compress.py'],
+    pathex=[],
+    binaries=[],
+    datas=my_datas,
+    hiddenimports=my_hidden_imports,
+    hookspath=[".", "pyinstaller"],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    win_no_prefer_redirects=False,
+    win_private_assemblies=False,
+    cipher=block_cipher,
+    noarchive=False,
+)
+chipstream_compress_pyz = PYZ(chipstream_compress_a.pure, chipstream_compress_a.zipped_data, cipher=block_cipher)
+chipstream_compress_exe = EXE(
+    chipstream_compress_pyz,
+    chipstream_compress_a.scripts,
+    [],
+    exclude_binaries=True,
+    name='chipstream-compress',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -153,10 +189,14 @@ dcoraid_exe = EXE(
 
 
 coll = COLLECT(
-    chipstream_exe,
-    chipstream_a.binaries,
-    chipstream_a.zipfiles,
-    chipstream_a.datas,
+    chipstream_cli_exe,
+    chipstream_cli_a.binaries,
+    chipstream_cli_a.zipfiles,
+    chipstream_cli_a.datas,
+    chipstream_compress_exe,
+    chipstream_compress_a.binaries,
+    chipstream_compress_a.zipfiles,
+    chipstream_compress_a.datas,
     dclab_compress_exe,
     dclab_compress_a.binaries,
     dclab_compress_a.zipfiles,
