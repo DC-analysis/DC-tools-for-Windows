@@ -6,6 +6,7 @@ set -x
 
 # Test whether we can print the version
 ./dist/DC-tools-for-Windows/chipstream-cli --version
+./dist/DC-tools-for-Windows/chipstream-compress --version
 ./dist/DC-tools-for-Windows/dclab-compress --version
 ./dist/DC-tools-for-Windows/dclab-verify-dataset --version
 ./dist/DC-tools-for-Windows/dcoraid-upload-task --version
