@@ -1,6 +1,6 @@
-chipstream[CLI]==0.11.1
-dclab==0.74.0
-dcnum==0.31.2
+chipstream[CLI]==0.12.1
+dclab==0.75.0
+dcnum==0.32.1
 dcoraid==1.2.0
 h5py==3.16.0
 numpy==2.3.5
