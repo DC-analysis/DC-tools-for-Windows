@@ -5,6 +5,9 @@ on:
     tags:
       - '*'
 
+env:
+  PYINSTALLER_COMPILE_BOOTLOADER: 1
+
 jobs:
   build:
     name: Create Release
@@ -36,53 +39,33 @@ jobs:
     - name: Build windows executables
       shell: bash
       run: ./win_build.sh
-    - name: Upload windows executables
-      id: uploadBinaryArtifact
-      uses: actions/upload-artifact@v7
+    - name: Azure Trusted Signing of executable
+      uses: azure/trusted-signing-action@v0.5.0
       with:
-        name: dctools-executables
-        path: ./dist/DC-tools-for-Windows/*.exe
-    - name: Remove unsigned windows binaries
-      shell: bash
-      run: |
-        rm ./dist/DC-tools-for-Windows/*.exe
-    - name: Sign Windows executable
-      uses: signpath/github-action-submit-signing-request@v3
-      with:
-        api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
-        organization-id: '7a6567fe-80c6-4172-a51f-3e7d8004f7cd'
-        project-slug: 'DC-tools-for-Windows.git'
-        signing-policy-slug: 'release-signing'
-        github-artifact-id: '${{steps.uploadBinaryArtifact.outputs.artifact-id}}'
-        wait-for-completion: true
-        output-artifact-directory: 'dist/DC-tools-for-Windows'
-        parameters: |
-          Version: "${{ env.RELEASE_VERSION }}"
+        azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+        endpoint: ${{ secrets.AZURE_ENDPOINT }}
+        trusted-signing-account-name: ${{ secrets.AZURE_CODE_SIGNING_NAME }}
+        certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
+        # Sign all exes inside the folder
+        files-folder: .\dist\DC-tools-for-Windows
+        files-folder-filter: exe
     - name: Create Windows installer
       shell: bash
       run: ./win_package.sh
-    - name: Upload windows installer
-      id: uploadInstallerArtifact
-      uses: actions/upload-artifact@v4.4.3
+    - name: Azure Trusted Signing of installer
+      uses: azure/trusted-signing-action@v0.5.0
       with:
-        name: dctools-installer
-        path: ./innosetup/Output/*.exe
-    - name: Remove unsigned windows installer
-      shell: bash
-      run: |
-        rm -rf ./innosetup/Output/*.exe
-    - name: Sign Windows installer
-      uses: signpath/github-action-submit-signing-request@v1
-      with:
-        api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
-        organization-id: '7a6567fe-80c6-4172-a51f-3e7d8004f7cd'
-        project-slug: 'DC-tools-for-Windows.git'
-        signing-policy-slug: 'release-signing'
-        github-artifact-id: '${{steps.uploadInstallerArtifact.outputs.artifact-id}}'
-        wait-for-completion: true
-        output-artifact-directory: 'innosetup/Output'
-        parameters: |
-          Version: "${{ env.RELEASE_VERSION }}"
+        azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+        endpoint: ${{ secrets.AZURE_ENDPOINT }}
+        trusted-signing-account-name: ${{ secrets.AZURE_CODE_SIGNING_NAME }}
+        certificate-profile-name: ${{ secrets.AZURE_CERT_PROFILE_NAME }}
+        # Sign all exes inside the folder
+        files-folder: .\innosetup\Output
+        files-folder-filter: exe
     - name: Release Assets
       uses: softprops/action-gh-release@v1
       with:
@@ -91,8 +74,5 @@ jobs:
         prerelease: false
         body: |
             ![](https://img.shields.io/github/downloads/DC-Analysis/DC-tools-for-Windows/${{ env.RELEASE_VERSION }}/total.svg)
-
-            This installer and the executables therein are signed: [Code Signing Policy](https://github.com/DC-analysis/DC-tools-for-Windows#code-signing-policy).
-
         files: |
           ./innosetup/Output/*.exe

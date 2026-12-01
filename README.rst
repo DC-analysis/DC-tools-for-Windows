@@ -18,11 +18,6 @@ Installation
 You can download the installer from the
 `release page <https://github.com/DC-analysis/DC-tools-for-Windows/releases/latest>`_.
 
-Code Signing Policy
-...................
-The DC tools for Windows use free code signing provided by `SignPath.io <https://about.signpath.io/>`_,
-certificate by `SignPath Foundation <https://signpath.org/>`_.
-
 Project Integrity
 -----------------
 To verify the integrity of the DC tools for Windows, we manage access to this
